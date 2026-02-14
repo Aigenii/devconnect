@@ -1,1 +1,145 @@
-# devconnect
+# DevConnect - Знакомства для программистов
+
+Современная платформа для знакомств IT-специалистов с прозрачным фиолетовым дизайном в стиле GitHub.
+
+## Возможности
+
+- 🔐 **Регистрация и авторизация** через email или никнейм
+- 👤 **Профили пользователей** с информацией о навыках и целях
+- 💬 **Система чатов** для общения между пользователями
+- 🔍 **Поиск собеседников** по интересам и навыкам
+- 📱 **Адаптивный дизайн** для всех устройств
+- 🎨 **Современный UI** с прозрачными элементами и градиентами
+
+## Установка и запуск
+
+1. **Установите зависимости:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Запустите приложение:**
+   ```bash
+   python app.py
+   ```
+
+3. **Откройте браузер и перейдите по адресу:**
+   ```
+   http://localhost:5000
+   ```
+
+## Структура проекта
+
+```
+newkontakt/
+├── app.py              # Основное приложение Flask
+├── requirements.txt    # Зависимости Python
+├── templates/          # HTML шаблоны
+│   ├── base.html      # Базовый шаблон
+│   ├── index.html     # Главная страница
+│   ├── register.html  # Регистрация
+│   ├── login.html     # Вход
+│   ├── profile.html   # Профиль пользователя
+│   ├── edit_profile.html # Редактирование профиля
+│   ├── chats.html     # Список чатов
+│   └── chat.html      # Страница чата
+└── static/            # Статические файлы (CSS, JS, изображения)
+```
+
+## Функциональность
+
+### Регистрация и авторизация
+- Регистрация с никнеймом, email и паролем
+- Опциональная привязка номера телефона
+- Вход по email или никнейму
+- Безопасное хранение паролей с хешированием
+
+### Профили пользователей
+- Информация о себе и навыках
+- Уровень опыта (Новичок, Junior, Middle, Senior, Lead, Архитектор)
+- Цели знакомств (команда для стартапа, друзья, ментор и т.д.)
+- Статус онлайн/оффлайн
+
+### Система чатов
+- Создание чатов между пользователями
+- Отправка сообщений в реальном времени
+- История сообщений
+- Индикаторы статуса пользователей
+
+### Дизайн
+- Прозрачный фиолетовый стиль
+- Градиентные фоны
+- Современные карточки с эффектами размытия
+- Адаптивная верстка
+- Анимации и переходы
+
+## Технологии
+
+- **Backend:** Flask, SQLAlchemy, Flask-Login
+- **Frontend:** HTML5, CSS3, JavaScript
+- **База данных:** SQLite
+- **Стили:** Современный CSS с градиентами и прозрачностью
+- **Иконки:** Font Awesome
+
+## База данных
+
+Приложение использует SQLite базу данных с следующими таблицами:
+
+- **User** - пользователи системы
+- **Chat** - чаты между пользователями  
+- **Message** - сообщения в чатах
+
+База данных создается автоматически при первом запуске.
+
+## Безопасность
+
+
+## Security improvements added
+
+I added several low-risk security hardenings to the Flask app (`app.py`) and frontend to improve protection against common web attacks:
+
+- Read `SECRET_KEY` from environment variable `SECRET_KEY` (falls back to the local value for development). Set a long random value in production.
+- Hardened session cookies: `SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SAMESITE = Lax`, configurable `SESSION_COOKIE_SECURE` via env var (set to `1` in HTTPS environments) and `PERMANENT_SESSION_LIFETIME` (default 7 days).
+- Added common security headers: `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Strict-Transport-Security` (when `SESSION_COOKIE_SECURE=1`).
+- Simple in-memory rate limiting for sensitive endpoints (login/register) to mitigate brute-force and automated signups. This is process-local; for production use Redis/Shared store.
+- Basic CSRF protection: per-session CSRF token injected into templates and validated on POST forms and AJAX requests. Frontend automatically sends `X-CSRF-Token` header for AJAX.
+
+Notes and next steps:
+
+- The in-memory rate limiter is best-effort and resets on process restart; for clustered or production deployments use Redis and a robust rate-limiter.
+- Review and tune the `Content-Security-Policy` in `app.py` to match your allowed external scripts/styles (CDNs) if you harden it further.
+- Consider adding HTTPS (TLS) with a proper cert and set `SESSION_COOKIE_SECURE=1` in production.
+- For full CSRF protection across all endpoints, ensure any custom forms include `{{ csrf_token }}` hidden input or use the `X-CSRF-Token` header for AJAX requests (the base template now exposes the token as a meta tag).
+
+## Разработка
+
+Для разработки рекомендуется:
+
+1. Создать виртуальное окружение
+2. Установить зависимости из requirements.txt
+3. Запустить в режиме отладки: `python app.py`
+
+Приложение автоматически перезагружается при изменении кода.
+ 
+## Optional Go microservice (performance)
+
+В репозитории добавлен небольшой опциональный Go-микросервис в `go_service/main.go`.
+Он предоставляет простые эндпойнты:
+
+- `GET /health` — возвращает {"status":"ok"}.
+- `GET /compute?n=10` — пример CPU-bound вычисления (приближение интеграла), полезно в качестве отдельного быстрого сервиса.
+
+Как запустить (Windows):
+
+1. Убедитесь, что Go установлен и `go` доступен в PATH (https://go.dev/dl/).
+2. Запустите из корня репозитория:
+
+```
+start_go.bat
+```
+
+Сервис по умолчанию слушает порт 8081. Его можно интегрировать с Flask через HTTP-запросы, разместить за обратным прокси (nginx) или запустить в Docker для продакшена.
+
+Предположения и дальнейшие шаги:
+
+- Предполагается, что нужен отдельный процесс на Go для низко-задержечных или CPU-интенсивных задач. Если хотите, могу добавить `Dockerfile`, пример запуска в Linux/systemd или автоматический запуск вместе с `start.bat`.
